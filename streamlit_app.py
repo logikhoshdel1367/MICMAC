@@ -136,31 +136,41 @@ if len(selected) < 1:
     st.info("Select at least one file.")
     st.stop()
 
+
 # ----------------------- Intersection & Average -----------------------
-# intersection of labels after consolidation
 label_sets = [set(cases[n]["labels"]) for n in selected]
 common = set.intersection(*label_sets)
+
 if len(common) < 2:
-    st.error("Not enough common items across selected files (need ≥ 2). Try a different subset.")
+    st.error("Not enough common items across selected files (need >= 2).")
     st.stop()
 
-# keep order from the first selected file
 first_labels = cases[selected[0]]["labels"]
 common_labels = [lbl for lbl in first_labels if lbl in common]
 n = len(common_labels)
-# build S for each file on aligned common label order
+
+# Align and collect direct matrices
 stack = []
+
 for nme in selected:
     labels = cases[nme]["labels"]
     A = cases[nme]["A"]
-    # map labels -> indices in this file
+
     idx = [labels.index(lbl) for lbl in common_labels]
     A_sub = A[np.ix_(idx, idx)]
-    S = micmac_sum(A_sub, alpha=alpha, K=K, include_identity=include_identity)
-    stack.append(S)
+    stack.append(A_sub)
 
-S_avg = np.mean(np.stack(stack, axis=0), axis=0)
-  # the ONLY matrix we’ll plot/analyze
+# Average direct matrices first
+A_avg = np.mean(np.stack(stack, axis=0), axis=0)
+
+# Calculate MICMAC effects on the averaged direct matrix
+S_avg = micmac_sum(
+    A_avg,
+    alpha=alpha,
+    K=K,
+    include_identity=include_identity
+)
+
 
 # ----------------------- Driving/Dependence & Plot -----------------------
 drive, depend = driving_dependence(S_avg)

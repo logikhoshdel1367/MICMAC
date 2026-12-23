@@ -25,8 +25,8 @@ def consolidate_duplicates(df: pd.DataFrame, how: str = "mean") -> pd.DataFrame:
 
     # group columns first, then rows, with chosen aggregation
     agg = "mean" if how == "mean" else "sum"
-    df = df.groupby(level=0, axis=1).agg(agg)  # columns
-    df = df.groupby(level=0, axis=0).agg(agg)  # rows
+    df = df.T.groupby(level=0).agg(agg).T
+    df = df.groupby(level=0).agg(agg)
 
     # keep only common row/col labels
     common = df.index.intersection(df.columns)

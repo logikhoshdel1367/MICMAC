@@ -148,7 +148,6 @@ if len(common) < 2:
 first_labels = cases[selected[0]]["labels"]
 common_labels = [lbl for lbl in first_labels if lbl in common]
 n = len(common_labels)
-
 # build S for each file on aligned common label order
 stack = []
 for nme in selected:
@@ -160,7 +159,8 @@ for nme in selected:
     S = micmac_sum(A_sub, alpha=alpha, K=K, include_identity=include_identity)
     stack.append(S)
 
-S_avg = np.mean(np.stack(stack, axis=0), axis=0)  # the ONLY matrix we’ll plot/analyze
+S_avg = np.mean(np.stack(stack, axis=0), axis=0)
+  # the ONLY matrix we’ll plot/analyze
 
 # ----------------------- Driving/Dependence & Plot -----------------------
 drive, depend = driving_dependence(S_avg)

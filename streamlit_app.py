@@ -213,3 +213,37 @@ st.markdown(
     f"- **Common items (unique):** {len(labels_ord)}  \n"
     f"- **Cuts:** Driving = `{x_cut:.3f}`, Dependence = `{y_cut:.3f}`"
 )
+
+# ----------------------- Excel Export -----------------------
+output = io.BytesIO()
+
+A_ord = A_avg[order][:, order]
+S_ord = S_avg[order][:, order]
+
+with pd.ExcelWriter(output, engine="openpyxl") as writer:
+    pd.DataFrame(
+        A_ord,
+        index=labels_ord,
+        columns=labels_ord
+    ).to_excel(writer, sheet_name="Average Direct Matrix")
+
+    pd.DataFrame(
+        S_ord,
+        index=labels_ord,
+        columns=labels_ord
+    ).to_excel(writer, sheet_name="MICMAC Effects")
+
+    class_df.to_excel(
+        writer,
+        sheet_name="Driving Dependence",
+        index=False
+    )
+
+output.seek(0)
+
+st.download_button(
+    label="دانلود خروجی کامل MICMAC (Excel)",
+    data=output,
+    file_name="MICMAC_Overall_Results.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+)
